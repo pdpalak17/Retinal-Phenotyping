@@ -1,0 +1,21 @@
+{
+  "patients_in_xlsx": 3500,
+  "eye_rows": 7000,
+  "image_files_in_folder": 7000,
+  "eye_rows_with_file": 7000,
+  "eye_rows_missing_file": 0,
+  "duplicate_filenames_in_xlsx": 0,
+  "label_status_counts": {
+    "abnormal": 3875,
+    "normal": 3095,
+    "excluded_quality_only": 30
+  },
+  "usable_eyes": 6970,
+  "usable_patients": 3499,
+  "abnormal_eyes": 3875,
+  "normal_eyes": 3095,
+  "abnormal_prevalence": 0.5559540889526542,
+  "dr_eyes": 1801,
+  "conflict_patientN1_but_eye_abnormal": 0,
+  "note": "Review odir_keyword_counts.csv before running run_external_odir.py."
+}

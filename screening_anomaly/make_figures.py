@@ -51,6 +51,19 @@ def _load_messidor2_eval(val_dir: Path, cache_dir: Path):
     return ms, valid, y_ref, y_any
 
 
+def _load_odir_eval(res_dir: Path, cache_dir: Path):
+    od = np.load(cache_dir / "odir_locked_scores.npz", allow_pickle=True)
+    lab = pd.read_csv(res_dir / "odir_eye_labels.csv")
+    lab["fl"] = lab["filename"].astype(str).str.strip().str.lower()
+    fnames = [str(x).lower() for x in od["filenames"]]
+    m = pd.DataFrame({"fl": fnames}).merge(lab.drop_duplicates("fl"), on="fl", how="left")
+    valid = m["abnormal"].notna().values
+    y_abn = m.loc[valid, "abnormal"].values.astype(int)
+    dr_mask = valid & ((m["dr_eye"].fillna(0).values == 1) | (m["abnormal"].fillna(1).values == 0))
+    y_dr = m.loc[dr_mask, "dr_eye"].values.astype(int)
+    return od, valid, y_abn, dr_mask, y_dr
+
+
 def fig2_roc_pr_curves(root: Path, cache_dir: Path, fig_dir: Path):
     meta = load_metadata_and_labels(root)
     te = meta["split"].values == "test"
@@ -254,53 +267,24 @@ def fig5_per_camera_and_loco(res_dir: Path, fig_dir: Path):
     plt.close(fig)
 
 
-def fig_supp_external_messidor2(root: Path, val_dir: Path, cache_dir: Path, fig_dir: Path):
+def fig_supp_external_validation(root: Path, val_dir: Path, cache_dir: Path, fig_dir: Path):
     res_dir = root / "screening_anomaly/results"
-    ms, valid, y_m2_ref, _ = _load_messidor2_eval(val_dir, cache_dir)
+    ms, valid_m2, y_m2_ref, _ = _load_messidor2_eval(val_dir, cache_dir)
+    od, valid_od, y_od_abn, _, _ = _load_odir_eval(res_dir, cache_dir)
     rf_s = pd.read_csv(res_dir / "screening_step3_test.csv").set_index("run")
     rf_a = pd.read_csv(res_dir / "anomaly_step3_test.csv")
     m2 = pd.read_csv(res_dir / "external_messidor2_results.csv")
     m2_ref = m2[m2.target == "primary_referable_DR_ge_2"].set_index("model")
     m2_any = m2[m2.target == "secondary_any_DR_ge_1"].set_index("model")
+    od_r = pd.read_csv(res_dir / "external_odir_results.csv")
+    od_abn = od_r[od_r.target == "primary_any_abnormal"].set_index("model")
+    od_dr = od_r[od_r.target == "secondary_DR_vs_normal"].set_index("model")
 
-    fig = plt.figure(figsize=(14.4, 12.6), dpi=300, constrained_layout=True)
-    gs = fig.add_gridspec(3, 6, height_ratios=[1.0, 1.0, 0.92])
+    fig = plt.figure(figsize=(14.4, 18.8), dpi=300, constrained_layout=True)
+    gs = fig.add_gridspec(5, 6, height_ratios=[1.05, 0.95, 0.95, 0.78, 0.78])
 
-    # Row 0: Messidor-2 ROC and PR curves (Referable DR >= 2)
-    ax_roc = fig.add_subplot(gs[0, 0:3])
-    ax_pr = fig.add_subplot(gs[0, 3:6])
-    m2_curves = [
-        ("S0_frozen_qe", "S0_frozen_qe", ms["probs_s0"][valid], C_BASE, "--"),
-        ("S4_dann_ft", "S4_dann_ft", ms["probs_s4_ft"][valid], C_BLUE, "-"),
-        ("S4_dann_qe_all3cams", "S4_dann_qe_all3cams", ms["probs_s4_qe"][valid], C_TEAL, "-"),
-        ("A4d PatchCore Raw", "A4d_dinov2_retinal_patchcore_raw", ms["a4d_raw"][valid], C_ORANGE, "-."),
-        ("A4d PatchCore Q-Adj", "A4d_dinov2_retinal_patchcore_qadj", ms["a4d_qadj"][valid], C_RED, "-."),
-    ]
-    for lbl, key, sc, col, ls in m2_curves:
-        auc = float(m2_ref.loc[key, "auroc"])
-        ap = float(m2_ref.loc[key, "ap"])
-        fpr, tpr, _ = roc_curve(y_m2_ref, sc)
-        ax_roc.plot(fpr, tpr, color=col, ls=ls, lw=1.7, label=f"{lbl} ({auc:.3f})")
-        prec, rec, _ = precision_recall_curve(y_m2_ref, sc)
-        ax_pr.plot(rec, prec, color=col, ls=ls, lw=1.7, label=f"{lbl} ({ap:.3f})")
-
-    ax_roc.plot([0, 1], [0, 1], "k:", lw=1)
-    ax_roc.set_title("A. Messidor-2 ROC: Referable DR >= 2 (n = 1,744 / 874 pts)")
-    ax_roc.set_xlabel("False Positive Rate")
-    ax_roc.set_ylabel("True Positive Rate")
-    ax_roc.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.88)
-    ax_roc.grid(alpha=0.22)
-
-    ax_pr.axhline(y_m2_ref.mean(), color="k", ls=":", lw=1, label=f"Base rate ({y_m2_ref.mean():.3f})")
-    ax_pr.set_title("B. Messidor-2 Precision-Recall: Referable DR >= 2 (prev = 26.2%)")
-    ax_pr.set_xlabel("Recall")
-    ax_pr.set_ylabel("Precision")
-    ax_pr.set_ylim(0.0, 1.02)
-    ax_pr.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.88)
-    ax_pr.grid(alpha=0.22)
-
-    # Row 1 Left: Internal (RFMiD) vs External (Messidor-2) AUROC with 95% CIs
-    ax_cmp = fig.add_subplot(gs[1, 0:3])
+    # Row 0 Left: Internal (RFMiD) vs External (Messidor-2 & ODIR-5K) AUROC with 95% CIs
+    ax_cmp = fig.add_subplot(gs[0, 0:3])
     models_list = [
         ("S0_frozen_qe", "S0_frozen_qe", "S0_frozen_qe", "scr"),
         ("S4_dann_ft", "S4_dann_ft", "S4_dann_ft", "scr"),
@@ -309,86 +293,153 @@ def fig_supp_external_messidor2(root: Path, val_dir: Path, cache_dir: Path, fig_
         ("A4d PatchCore\n(Q-Adj)", "quality_adjusted", "A4d_dinov2_retinal_patchcore_qadj", "anom"),
     ]
     x = np.arange(len(models_list))
-    w = 0.26
-    for b_idx, (cohort_lbl, col, getter) in enumerate([
-        ("RFMiD Test (Any Disease, image CI)", C_BLUE,
+    w = 0.155
+    cohorts = [
+        ("RFMiD Test (Any Disease, n=631)", C_BLUE,
          lambda k, kind: rf_s.loc[k] if kind == "scr" else rf_a[(rf_a.run == "A4d_dinov2_retinal_patchcore") & (rf_a.score_type == k)].iloc[0]),
-        ("Messidor-2 (Referable DR >= 2, patient CI)", C_ORANGE,
+        ("Messidor-2 (Referable DR >= 2, n=1,744)", C_ORANGE,
          lambda k, kind: m2_ref.loc[k]),
-        ("Messidor-2 (Any DR >= 1, patient CI)", C_RED,
+        ("Messidor-2 (Any DR >= 1, n=1,744)", C_RED,
          lambda k, kind: m2_any.loc[k]),
-    ]):
+        ("ODIR-5K (Any Abnormal, n=6,970)", C_TEAL,
+         lambda k, kind: od_abn.loc[k]),
+        ("ODIR-5K (DR vs Normal, n=4,896)", C_PURPLE,
+         lambda k, kind: od_dr.loc[k]),
+    ]
+    for b_idx, (cohort_lbl, col, getter) in enumerate(cohorts):
         vals, lo_e, hi_e = [], [], []
-        for _, rf_k, m2_k, kind in models_list:
-            row = getter(rf_k if b_idx == 0 else m2_k, kind)
+        for _, rf_k, ext_k, kind in models_list:
+            row = getter(rf_k if b_idx == 0 else ext_k, kind)
             v = float(row["auroc"])
             vals.append(v)
             lo_e.append(v - float(row["auroc_lo"]))
             hi_e.append(float(row["auroc_hi"]) - v)
-        ax_cmp.bar(x + (b_idx - 1) * w, vals, w, yerr=[lo_e, hi_e], capsize=3, color=col, label=cohort_lbl, alpha=0.92)
+        ax_cmp.bar(x + (b_idx - 2.0) * w, vals, w, yerr=[lo_e, hi_e], capsize=2, color=col, label=cohort_lbl, alpha=0.92)
     ax_cmp.axhline(0.5, color="k", ls=":", lw=1)
     ax_cmp.set_xticks(x, [m[0] for m in models_list])
-    ax_cmp.set_ylim(0.45, 1.04)
+    ax_cmp.set_ylim(0.45, 1.06)
     ax_cmp.set_ylabel("AUROC (95% Bootstrap CI)")
-    ax_cmp.set_title("C. Internal (RFMiD) vs. External (Messidor-2) AUROC")
-    ax_cmp.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.9, fontsize=7.5)
+    ax_cmp.set_title("A. Internal (RFMiD) vs. External (Messidor-2 & ODIR-5K) AUROC")
+    ax_cmp.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.9, fontsize=7.2)
     ax_cmp.grid(axis="y", alpha=0.22)
 
-    # Row 1 Right: Messidor-2 calibration (Referable DR >= 2)
-    ax_cal = fig.add_subplot(gs[1, 3:6])
+    # Row 0 Right: External Calibration (Messidor-2 DR>=2 & ODIR-5K Any Abnormal)
+    ax_cal = fig.add_subplot(gs[0, 3:6])
     edges = np.linspace(0.0, 1.0, 11)
-    for key, lbl, col in [
-        ("S0_frozen_qe", "S0_frozen_qe", C_BASE),
-        ("S4_dann_ft", "S4_dann_ft", C_BLUE),
-        ("S4_dann_qe_all3cams", "S4_dann_qe_all3cams", C_TEAL),
+    for ds_lbl, arr_src, valid_m, y_arr, res_idx, ls in [
+        ("M2", ms, valid_m2, y_m2_ref, m2_ref, "-"),
+        ("ODIR", od, valid_od, y_od_abn, od_abn, "--"),
     ]:
-        p_arr = ms[{"S0_frozen_qe": "probs_s0", "S4_dann_ft": "probs_s4_ft", "S4_dann_qe_all3cams": "probs_s4_qe"}[key]][valid]
-        xs, ys = [], []
-        for i in range(10):
-            m = (p_arr >= edges[i]) & (p_arr < edges[i + 1]) if i < 9 else (p_arr >= edges[i]) & (p_arr <= edges[i + 1])
-            if m.sum() >= 5:
-                xs.append(float(p_arr[m].mean()))
-                ys.append(float(y_m2_ref[m].mean()))
-        cr = m2_ref.loc[key]
-        ax_cal.plot(xs, ys, "o-", color=col, lw=1.6,
-                    label=f"{lbl} (Brier={cr['brier']:.3f}, ECE={cr['ece_10bin']:.3f}, slope={cr['cal_slope']:.2f})")
+        for key, lbl, col in [
+            ("S0_frozen_qe", "S0", C_BASE),
+            ("S4_dann_ft", "S4_ft", C_BLUE),
+            ("S4_dann_qe_all3cams", "S4_qe", C_TEAL),
+        ]:
+            p_arr = arr_src[{"S0_frozen_qe": "probs_s0", "S4_dann_ft": "probs_s4_ft", "S4_dann_qe_all3cams": "probs_s4_qe"}[key]][valid_m]
+            xs, ys = [], []
+            for i in range(10):
+                m = (p_arr >= edges[i]) & (p_arr < edges[i + 1]) if i < 9 else (p_arr >= edges[i]) & (p_arr <= edges[i + 1])
+                if m.sum() >= 5:
+                    xs.append(float(p_arr[m].mean()))
+                    ys.append(float(y_arr[m].mean()))
+            cr = res_idx.loc[key]
+            ax_cal.plot(xs, ys, "o" + ls, color=col, lw=1.5, markersize=4.5,
+                        label=f"{ds_lbl} {lbl} (ECE={cr['ece_10bin']:.3f}, slope={cr['cal_slope']:.2f})")
     ax_cal.plot([0, 1], [0, 1], "k:", lw=1)
-    ax_cal.set_title("D. Messidor-2 External Calibration (DR >= 2, prev = 26.2%)")
+    ax_cal.set_title("B. External Calibration (Messidor-2 DR >= 2 & ODIR Any Abnormal)")
     ax_cal.set_xlabel("Mean predicted probability")
-    ax_cal.set_ylabel("Observed Referable DR fraction")
-    ax_cal.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.88, fontsize=7.5)
+    ax_cal.set_ylabel("Observed positive fraction")
+    ax_cal.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.9, fontsize=7.0, ncol=2)
     ax_cal.grid(alpha=0.22)
 
-    # Row 2: Messidor-2 Confusion matrices at locked RFMiD thresholds
-    cm_panels = [
-        ("E. S0_frozen_qe (DR >= 2)", m2_ref.loc["S0_frozen_qe"]),
-        ("F. S4_dann_ft (DR >= 2)", m2_ref.loc["S4_dann_ft"]),
-        ("G. A4d Q-Adj (DR >= 2)", m2_ref.loc["A4d_dinov2_retinal_patchcore_qadj"]),
-    ]
-    for idx, (title, r) in enumerate(cm_panels):
-        ax_cm = fig.add_subplot(gs[2, 2 * idx: 2 * idx + 2])
-        mat = np.array([[int(r["tn"]), int(r["fp"])], [int(r["fn"]), int(r["tp"])]], dtype=float)
-        row_pct = mat / np.maximum(mat.sum(axis=1, keepdims=True), 1.0)
-        ax_cm.imshow(row_pct, cmap="Blues", vmin=0.0, vmax=1.0)
-        labels = [["TN", "FP"], ["FN", "TP"]]
-        for i in range(2):
-            for j in range(2):
-                val = int(mat[i, j])
-                pct = 100.0 * row_pct[i, j]
-                col = "white" if row_pct[i, j] > 0.55 else "#111111"
-                ax_cm.text(j, i, f"{labels[i][j]}\n{val}\n({pct:.1f}%)",
-                           ha="center", va="center", color=col, fontsize=8.8, fontweight="bold")
-        ax_cm.set_xticks([0, 1], ["Pred Neg", "Pred Pos"])
-        ax_cm.set_yticks([0, 1], ["True Neg", "True Pos"])
-        ax_cm.set_title(
-            f"{title}\nSens={r['sensitivity']:.3f}, Spec={r['specificity']:.3f}, "
-            f"PPV={r['ppv']:.3f}, NPV={r['npv']:.3f}",
-            fontsize=8.6,
-        )
+    # Row 1 & Row 2: ROC & PR curves side by side (Messidor-2 left, ODIR-5K right)
+    ax_m2_roc = fig.add_subplot(gs[1, 0:3])
+    ax_od_roc = fig.add_subplot(gs[1, 3:6])
+    ax_m2_pr = fig.add_subplot(gs[2, 0:3])
+    ax_od_pr = fig.add_subplot(gs[2, 3:6])
 
-    fig.suptitle("Supplementary External Validation on Messidor-2 (Frozen RFMiD Models & Thresholds, n = 1,744 / 874 Patients)",
-                 fontsize=12.5, fontweight="bold")
-    fig.savefig(fig_dir / "fig_supp_external_messidor2.png", dpi=300)
+    curve_specs = [
+        ("S0_frozen_qe", "S0_frozen_qe", "probs_s0", C_BASE, "--"),
+        ("S4_dann_ft", "S4_dann_ft", "probs_s4_ft", C_BLUE, "-"),
+        ("S4_dann_qe_all3cams", "S4_dann_qe_all3cams", "probs_s4_qe", C_TEAL, "-"),
+        ("A4d PatchCore Raw", "A4d_dinov2_retinal_patchcore_raw", "a4d_raw", C_ORANGE, "-."),
+        ("A4d PatchCore Q-Adj", "A4d_dinov2_retinal_patchcore_qadj", "a4d_qadj", C_RED, "-."),
+    ]
+    for lbl, key, arr_k, col, ls in curve_specs:
+        # Messidor-2
+        sc_m = ms[arr_k][valid_m2]
+        fpr, tpr, _ = roc_curve(y_m2_ref, sc_m)
+        ax_m2_roc.plot(fpr, tpr, color=col, ls=ls, lw=1.7, label=f"{lbl} ({float(m2_ref.loc[key, 'auroc']):.3f})")
+        prec, rec, _ = precision_recall_curve(y_m2_ref, sc_m)
+        ax_m2_pr.plot(rec, prec, color=col, ls=ls, lw=1.7, label=f"{lbl} ({float(m2_ref.loc[key, 'ap']):.3f})")
+        # ODIR-5K
+        sc_o = od[arr_k][valid_od]
+        fpr, tpr, _ = roc_curve(y_od_abn, sc_o)
+        ax_od_roc.plot(fpr, tpr, color=col, ls=ls, lw=1.7, label=f"{lbl} ({float(od_abn.loc[key, 'auroc']):.3f})")
+        prec, rec, _ = precision_recall_curve(y_od_abn, sc_o)
+        ax_od_pr.plot(rec, prec, color=col, ls=ls, lw=1.7, label=f"{lbl} ({float(od_abn.loc[key, 'ap']):.3f})")
+
+    for ax_r, title_r in [
+        (ax_m2_roc, "C. Messidor-2 ROC: Referable DR >= 2 (n = 1,744 / 874 pts)"),
+        (ax_od_roc, "D. ODIR-5K ROC: Any Abnormal (n = 6,970 / 3,499 pts)"),
+    ]:
+        ax_r.plot([0, 1], [0, 1], "k:", lw=1)
+        ax_r.set_title(title_r)
+        ax_r.set_xlabel("False Positive Rate")
+        ax_r.set_ylabel("True Positive Rate")
+        ax_r.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.88)
+        ax_r.grid(alpha=0.22)
+
+    for ax_p, y_base, title_p in [
+        (ax_m2_pr, y_m2_ref.mean(), "E. Messidor-2 PR: Referable DR >= 2 (prev = 26.2%)"),
+        (ax_od_pr, y_od_abn.mean(), "F. ODIR-5K PR: Any Abnormal (prev = 55.6%)"),
+    ]:
+        ax_p.axhline(y_base, color="k", ls=":", lw=1, label=f"Base rate ({y_base:.3f})")
+        ax_p.set_title(title_p)
+        ax_p.set_xlabel("Recall")
+        ax_p.set_ylabel("Precision")
+        ax_p.set_ylim(0.0, 1.02)
+        ax_p.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.88)
+        ax_p.grid(alpha=0.22)
+
+    # Row 3 (Messidor-2) & Row 4 (ODIR-5K): Confusion matrices at locked RFMiD thresholds
+    cm_specs = [
+        (3, [
+            ("G. Messidor-2 (DR>=2): S0_frozen_qe", m2_ref.loc["S0_frozen_qe"]),
+            ("H. Messidor-2 (DR>=2): S4_dann_ft", m2_ref.loc["S4_dann_ft"]),
+            ("I. Messidor-2 (DR>=2): A4d Q-Adj", m2_ref.loc["A4d_dinov2_retinal_patchcore_qadj"]),
+        ]),
+        (4, [
+            ("J. ODIR-5K (Abnormal): S0_frozen_qe", od_abn.loc["S0_frozen_qe"]),
+            ("K. ODIR-5K (Abnormal): S4_dann_ft", od_abn.loc["S4_dann_ft"]),
+            ("L. ODIR-5K (Abnormal): A4d Q-Adj", od_abn.loc["A4d_dinov2_retinal_patchcore_qadj"]),
+        ]),
+    ]
+    for row_i, panels in cm_specs:
+        for idx, (title, r) in enumerate(panels):
+            ax_cm = fig.add_subplot(gs[row_i, 2 * idx: 2 * idx + 2])
+            mat = np.array([[int(r["tn"]), int(r["fp"])], [int(r["fn"]), int(r["tp"])]], dtype=float)
+            row_pct = mat / np.maximum(mat.sum(axis=1, keepdims=True), 1.0)
+            ax_cm.imshow(row_pct, cmap="Blues", vmin=0.0, vmax=1.0)
+            labels = [["TN", "FP"], ["FN", "TP"]]
+            for i in range(2):
+                for j in range(2):
+                    val = int(mat[i, j])
+                    pct = 100.0 * row_pct[i, j]
+                    col = "white" if row_pct[i, j] > 0.55 else "#111111"
+                    ax_cm.text(j, i, f"{labels[i][j]}\n{val}\n({pct:.1f}%)",
+                               ha="center", va="center", color=col, fontsize=8.6, fontweight="bold")
+            ax_cm.set_xticks([0, 1], ["Pred Neg", "Pred Pos"])
+            ax_cm.set_yticks([0, 1], ["True Neg", "True Pos"])
+            ax_cm.set_title(
+                f"{title}\nSens={r['sensitivity']:.3f}, Spec={r['specificity']:.3f}, "
+                f"PPV={r['ppv']:.3f}, NPV={r['npv']:.3f}",
+                fontsize=8.5,
+            )
+
+    fig.suptitle("Supplementary External Validation: Messidor-2 (n = 1,744 / 874 pts) & ODIR-5K (n = 6,970 / 3,499 pts) with Frozen RFMiD Models",
+                 fontsize=12.2, fontweight="bold")
+    fig.savefig(fig_dir / "fig_supp_external_validation.png", dpi=300)
     plt.close(fig)
 
 
@@ -479,6 +530,7 @@ def main():
         "fig_selected_calibration.png",
         "fig6_internal_vs_external_auroc.png",
         "fig1_pipeline_diagram.png",
+        "fig_supp_external_messidor2.png",
     ]:
         p = fig_dir / old
         if p.exists():
@@ -489,8 +541,8 @@ def main():
     fig4_calibration(root, fig_dir)
     fig5_per_camera_and_loco(res_dir, fig_dir)
     fig7_anomaly_comparison(res_dir, fig_dir)
-    fig_supp_external_messidor2(root, val_dir, cache_dir, fig_dir)
-    print("Generated final 300-DPI figures (5 RFMiD main + 1 supplementary Messidor-2) in", fig_dir)
+    fig_supp_external_validation(root, val_dir, cache_dir, fig_dir)
+    print("Generated final 300-DPI figures (5 RFMiD main + 1 supplementary external) in", fig_dir)
 
 
 if __name__ == "__main__":
