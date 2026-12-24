@@ -10,7 +10,6 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -50,73 +49,6 @@ def _load_messidor2_eval(val_dir: Path, cache_dir: Path):
     y_ref = (m.loc[valid, "adjudicated_dr_grade"].values >= 2).astype(int)
     y_any = (m.loc[valid, "adjudicated_dr_grade"].values >= 1).astype(int)
     return ms, valid, y_ref, y_any
-
-
-def fig1_pipeline_diagram(fig_dir: Path):
-    fig, ax = plt.subplots(figsize=(13.2, 6.2), dpi=300)
-    ax.set_xlim(0, 13.2)
-    ax.set_ylim(0, 6.2)
-    ax.axis("off")
-
-    def box(x, y, w, h, title, body, fc="#f4f7fb", ec="#2a6fb0"):
-        rect = mpatches.FancyBboxPatch(
-            (x, y), w, h, boxstyle="round,pad=0.08,rounding_size=0.14",
-            facecolor=fc, edgecolor=ec, linewidth=1.4
-        )
-        ax.add_patch(rect)
-        ax.text(x + w / 2, y + h - 0.22, title, ha="center", va="top", fontsize=9.0, fontweight="bold", color=ec)
-        ax.text(x + w / 2, y + (h - 0.38) / 2, body, ha="center", va="center", fontsize=7.9, color="#222222")
-
-    def arrow(x1, y1, x2, y2, col="#444444", rad=0.0):
-        conn = f"arc3,rad={rad}" if rad != 0.0 else "arc3,rad=0.0"
-        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                    arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.35", lw=1.35, color=col,
-                                    connectionstyle=conn))
-
-    ax.text(6.6, 5.9, "Leak-Free Retinal Screening & Normal-Only Anomaly Pipeline",
-            ha="center", va="center", fontsize=12.5, fontweight="bold")
-
-    # Top row (y=3.95..5.45)
-    box(0.25, 3.95, 2.55, 1.50, "1. RFMiD Splits",
-        "3,170 unique images (0 MD5 dup.)\nTrain: 1,905 (394 norm / 1,511 dis)\nVal: 634 (132 norm / 502 dis)\nTest: 631 (127 norm / 504 dis)",
-        fc="#eef4fa", ec=C_BLUE)
-    box(3.20, 3.95, 3.05, 1.50, "2. E5 Preprocessing",
-        "Per-image FOV ROI crop (384 px)\nFOV-reflected illum. norm (sigma=48)\n512 px source-scale sharpness\nMask-aware morphology (20 feats)",
-        fc="#eef4fa", ec=C_BLUE)
-    arrow(2.90, 4.70, 3.12, 4.70)
-
-    box(6.70, 3.95, 3.10, 1.50, "3A. Screening Track",
-        "S0: Frozen MNv2 + Q (LR, C tuned)\nS1-S3: Harm, Partial FT, CamAug\nS4: DANN + CamAug (lam tuned)\nLOCO: fit/tune strictly on train cams",
-        fc="#edf7f3", ec=C_TEAL)
-    arrow(6.34, 4.70, 6.62, 4.70, C_TEAL)
-
-    # Middle row (y=2.05..3.55)
-    box(6.70, 2.05, 3.10, 1.50, "3B. Anomaly (Normal-Only)",
-        "Fit strictly on 394 normal train imgs\nBaselines E0-E5 (ConvAE+HybridAE)\nA1-A3: MNv2 kNN/Mahal/PatchCore\nA4: Retinal DINOv2 (no RFMiD overlap)",
-        fc="#fdf5ed", ec=C_ORANGE)
-    arrow(4.72, 3.86, 6.62, 2.80, C_ORANGE)
-
-    # Right column: Validation Lock (placed far right, clear path down to bottom row)
-    box(10.30, 2.55, 2.65, 2.90, "4. Validation Lock",
-        "Locked on RFMiD Val ONLY:\n• Screening: S4_dann_ft\n• LOCO: S4_dann_qe\n• Anomaly: A4d PatchCore\n\nThresholds fixed at\n95% Val Sensitivity\n(No test/external tuning)",
-        fc="#f7f4fb", ec=C_PURPLE)
-    arrow(9.88, 4.70, 10.22, 4.35, C_TEAL)
-    arrow(9.88, 2.80, 10.22, 3.45, C_ORANGE)
-
-    # Bottom row (y=0.25..1.55) with clean route from Validation Lock below 3B
-    box(0.25, 0.25, 5.75, 1.30, "5A. Internal Test Evaluation (RFMiD, n = 631)",
-        "AUROC, AP, Sens, Spec, PPV, NPV, Calibration, Paired Diffs\nOverall & Per-Camera (2048x1536, 2144x1424, 4288x2848)\n95% Stratified Image-Level Bootstrap CIs (no patient IDs)",
-        fc="#f5f6f8", ec="#34495e")
-    box(6.45, 0.25, 6.50, 1.30, "5B. External Test-Only (Messidor-2, n = 1,744 / 874 pts)",
-        "0 MD5 overlap; 4 ungradable excluded; frozen models & thresholds\nPrimary: Referable DR >= 2 (26.2%) | Secondary: Any DR >= 1 (41.7%)\n95% Patient-Cluster Bootstrap CIs (paired eyes via messidor-2.csv)",
-        fc="#fdf2f2", ec=C_RED)
-
-    # Route arrows cleanly through the open y=1.6..2.0 corridor below 3B
-    arrow(10.85, 2.47, 5.60, 1.62, "#34495e", rad=-0.08)
-    arrow(11.80, 2.47, 10.50, 1.62, C_RED)
-
-    fig.savefig(fig_dir / "fig1_pipeline_diagram.png", dpi=300, bbox_inches="tight")
-    plt.close(fig)
 
 
 def fig2_roc_pr_curves(root: Path, cache_dir: Path, fig_dir: Path):
@@ -546,19 +478,19 @@ def main():
         "fig_screening_and_loco.png",
         "fig_selected_calibration.png",
         "fig6_internal_vs_external_auroc.png",
+        "fig1_pipeline_diagram.png",
     ]:
         p = fig_dir / old
         if p.exists():
             p.unlink()
 
-    fig1_pipeline_diagram(fig_dir)
     fig2_roc_pr_curves(root, cache_dir, fig_dir)
     fig3_confusion_matrices(res_dir, fig_dir)
     fig4_calibration(root, fig_dir)
     fig5_per_camera_and_loco(res_dir, fig_dir)
     fig7_anomaly_comparison(res_dir, fig_dir)
     fig_supp_external_messidor2(root, val_dir, cache_dir, fig_dir)
-    print("Generated final 300-DPI figures (6 RFMiD main + 1 supplementary Messidor-2) in", fig_dir)
+    print("Generated final 300-DPI figures (5 RFMiD main + 1 supplementary Messidor-2) in", fig_dir)
 
 
 if __name__ == "__main__":
