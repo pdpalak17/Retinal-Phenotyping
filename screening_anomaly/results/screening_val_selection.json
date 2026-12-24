@@ -1,0 +1,7 @@
+{
+  "selected_screening_run_by_val": "S4_dann_ft",
+  "selected_screening_val_auroc": 0.9491730049498974,
+  "selected_loco_run_by_val": "S4_dann_qe",
+  "selected_loco_val_mean_auroc": 0.9313647305365887,
+  "note": "Model selection locked strictly on validation before evaluating test."
+}

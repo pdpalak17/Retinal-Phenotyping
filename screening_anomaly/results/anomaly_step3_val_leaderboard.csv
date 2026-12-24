@@ -1,0 +1,12 @@
+run,encoder,overlap_with_rfmid,tuned_param,val_raw_auroc,val_qadj_auroc,val_qadj_sens_at_thr,val_qadj_spec_at_thr
+A6b_flair_mahalanobis_overlap_ref,FLAIR-ResNet50 (OVERLAPS RFMiD),True,"dim=128,tau=10.0",0.9207261861644332,0.8975763612217795,0.950199203187251,0.3484848484848485
+A6a_flair_knn_overlap_ref,FLAIR-ResNet50 (OVERLAPS RFMiD),True,"k=20,tau=0.0",0.9208016419171798,0.888295303633949,0.950199203187251,0.29545454545454547
+A4d_dinov2_retinal_patchcore,FundusDRGrading-ViTS14 (no RFMiD),False,"top_frac=0.1,tau=30.0",0.8769165761197634,0.8527858263914041,0.950199203187251,0.23484848484848486
+A5_dinov2_global_plus_patchcore,FundusDRGrading-ViTS14 (no RFMiD),False,w_global=0.25 (A4c_dinov2_retinal_mahalanobis+patchcore),0.8770825787758059,0.8523783653265725,0.950199203187251,0.24242424242424243
+A2_mobilenet_mahalanobis,MobileNetV2 (ImageNet),False,"dim=128,tau=30.0",0.8770071230230593,0.8454817095255343,0.950199203187251,0.2727272727272727
+A1a_mobilenet_knn_global,MobileNetV2 (ImageNet),False,"k=10,norm=global",0.8785162380779911,0.8452402511167452,0.950199203187251,0.25
+A1b_mobilenet_knn_camnorm,MobileNetV2 (ImageNet),False,"k=10,tau=30.0",0.87433598937583,0.8398828926717372,0.950199203187251,0.25
+A4c_dinov2_retinal_mahalanobis,FundusDRGrading-ViTS14 (no RFMiD),False,"dim=128,tau=30.0",0.87632802124834,0.8392792466497645,0.950199203187251,0.23484848484848486
+A3_mobilenet_patchcore,MobileNetV2 (ImageNet),False,"top_frac=0.05,tau=30.0",0.8041772304720511,0.8338011590003622,0.950199203187251,0.13636363636363635
+A4a_dinov2_retinal_knn_global,FundusDRGrading-ViTS14 (no RFMiD),False,"k=5,norm=global",0.8768260292164675,0.8275685138234938,0.950199203187251,0.22727272727272727
+A4b_dinov2_retinal_knn_camnorm,FundusDRGrading-ViTS14 (no RFMiD),False,"k=3,tau=30.0",0.8695671858022456,0.8202493058070748,0.950199203187251,0.21212121212121213

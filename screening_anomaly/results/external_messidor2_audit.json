@@ -1,0 +1,30 @@
+{
+  "dataset": "Messidor-2",
+  "grades_file": "messidor_data.csv",
+  "filename_col": "image_id",
+  "grade_col": "adjudicated_dr_grade",
+  "gradable_col": "adjudicated_gradable",
+  "match_mode": "case_insensitive_filename",
+  "total_images": 1748,
+  "total_pairs_patients": 874,
+  "md5_overlap_with_rfmid": 0,
+  "camera_resolution_counts": {
+    "2240x1488": 616,
+    "2304x1536": 604,
+    "1440x960": 528
+  },
+  "unmatched_images_no_csv_row": 0,
+  "csv_rows_without_image": 0,
+  "matched_missing_dr_grade": 4,
+  "ungradable_images_excluded": 4,
+  "evaluable_images": 1744,
+  "evaluable_patients": 874,
+  "dr_grade_distribution": {
+    "0": 1017,
+    "1": 270,
+    "2": 347,
+    "3": 75,
+    "4": 35
+  },
+  "target_caveat": "Messidor-2 grades reflect Diabetic Retinopathy (DR) severity only; RFMiD screens for any retinal disease (46 classes). Therefore, Messidor-2 'negative' eyes (DR grade 0 or < 2) may still harbor non-DR retinal pathologies."
+}

@@ -1,0 +1,6 @@
+{
+  "selected_anomaly_run_by_val_qadj": "A4d_dinov2_retinal_patchcore",
+  "selected_val_qadj_auroc": 0.8527858263914041,
+  "selected_val_raw_auroc": 0.8769165761197634,
+  "note": "Model selection locked strictly on validation quality-adjusted AUROC among encoders with zero RFMiD pretraining overlap."
+}

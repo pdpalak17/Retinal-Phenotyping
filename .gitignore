@@ -1,6 +1,7 @@
-# Raw RFMiD dataset and groundtruth label CSVs
+# Raw RFMiD dataset, external validation datasets, and groundtruth label CSVs
 Dataset1/
 B. RFMiD_Challenge_Dataset/
+Validation Data/
 train_labels.csv
 val_labels.csv
 test_labels.csv
