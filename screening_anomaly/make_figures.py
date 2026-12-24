@@ -478,6 +478,7 @@ def main():
         "fig_screening_and_loco.png",
         "fig_selected_calibration.png",
         "fig6_internal_vs_external_auroc.png",
+        "fig1_pipeline_diagram.png",
     ]:
         p = fig_dir / old
         if p.exists():
