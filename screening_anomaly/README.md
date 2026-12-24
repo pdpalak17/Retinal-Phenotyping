@@ -140,6 +140,7 @@ Locked RFMiD models and validation thresholds were evaluated test-only on **`1,7
 
 ## Figures, Licensing & Citations
 
+- [fig1_pipeline_diagram.png](figures/fig1_pipeline_diagram.png) — Study pipeline overview (RFMiD splits, preprocessing, screening/anomaly tracks, validation lock, and internal/external tests)
 - [fig2_roc_pr_curves.png](figures/fig2_roc_pr_curves.png) — RFMiD Test ROC and Precision-Recall curves
 - [fig3_confusion_matrices.png](figures/fig3_confusion_matrices.png) — RFMiD Test confusion matrices at locked 95%-sensitivity thresholds
 - [fig4_calibration.png](figures/fig4_calibration.png) — RFMiD Test and LOCO reliability curves
