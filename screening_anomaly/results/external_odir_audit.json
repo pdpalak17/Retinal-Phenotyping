@@ -1,0 +1,42 @@
+{
+  "dataset": "ODIR-5K (training annotations only)",
+  "images_scored": 7000,
+  "images_without_label_row": 0,
+  "label_rows_without_scored_image": 0,
+  "label_status_counts_of_scored": {
+    "abnormal": 3875,
+    "normal": 3095,
+    "excluded_quality_only": 30
+  },
+  "evaluable_eyes": 6970,
+  "evaluable_patients": 3499,
+  "abnormal_eyes": 3875,
+  "normal_eyes": 3095,
+  "dr_comparison_eyes": 4896,
+  "dr_eyes": 1801,
+  "md5_overlap_with_rfmid": 0,
+  "md5_duplicate_images_within_odir": 0,
+  "image_size_counts": {
+    "2592x1728": 2146,
+    "2048x1536": 524,
+    "2304x1728": 424,
+    "1956x1934": 390,
+    "2736x1824": 344,
+    "1936x1296": 284,
+    "1444x1444": 267,
+    "3456x2304": 258,
+    "2976x1984": 212,
+    "1536x1152": 198,
+    "3264x2448": 170,
+    "2124x2056": 146,
+    "3888x2592": 124,
+    "2976x2976": 124,
+    "2584x2000": 107,
+    "2592x1944": 102,
+    "2992x2000": 80,
+    "1920x1296": 78,
+    "1920x894": 74,
+    "1380x1382": 74
+  },
+  "target_caveat": "Labels are eye-level and come from diagnostic keywords by a fixed rule (see prepare_odir_labels.py). 'abnormal' = any finding other than 'normal fundus'. The DR comparison uses keyword 'retinopathy' (excluding hypertensive and chorio-) and may include non-diabetic retinopathies."
+}

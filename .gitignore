@@ -2,9 +2,12 @@
 Dataset1/
 B. RFMiD_Challenge_Dataset/
 Validation Data/
+ODIR/
 train_labels.csv
 val_labels.csv
 test_labels.csv
+screening_anomaly/results/odir_eye_labels.csv
+odir_results_small.zip
 
 # Nested duplicate directory in local workspace
 /Retinal Phenotyping/

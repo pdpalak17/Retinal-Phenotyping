@@ -3,7 +3,7 @@
 ## Aim
 
 Leak-free evaluation and iterative ablation study for two tasks on the **Retinal Fundus Multi-Disease Image Dataset (RFMiD)**, isolated from clustering and multi-disease classification:
-1. **Supervised Binary Screening (`Disease_Risk`)**, evaluating cross-camera generalization via split-safe Leave-One-Camera-Out (LOCO) validation on RFMiD and external validation on Messidor-2.
+1. **Supervised Binary Screening (`Disease_Risk`)**, evaluating cross-camera generalization via split-safe Leave-One-Camera-Out (LOCO) validation on RFMiD and external generalization on Messidor-2 and ODIR-5K.
 2. **Normal-Only Anomaly Detection**, where every model, scaler, PCA, colour gain, harmonization, quality regression, and z-score reference is fitted strictly on normal training retinas (`n = 394`).
 
 > **Research Notice:** All results are retrospective experimental benchmarks. No clinical-use claims are made.
@@ -28,6 +28,11 @@ The dataset is not included in this repository; please download it from the offi
 - **Matching & Audit:** `0` MD5 overlap with RFMiD; `0` unmatched images or CSV rows (case-insensitive filename match); `4` ungradable images (`adjudicated_gradable = 0`, missing `adjudicated_dr_grade`) excluded, leaving **`1,744` evaluable images across `874` patients** (DR grades: `0`: `1,017`, `1`: `270`, `2`: `347`, `3`: `75`, `4`: `35`).
 - **Target Scope:** Primary = referable DR (`grade >= 2`, `457/1,744 = 26.2%`); Secondary = any DR (`grade >= 1`, `727/1,744 = 41.7%`). Because Messidor-2 grades DR only whereas RFMiD flags 46 ocular diseases, Messidor-2 "negative" eyes may harbor non-DR retinal pathologies.
 
+### 3. ODIR-5K / OIA-ODIR (External Test-Only Validation, Training Split Only)
+- **Official Challenge & Mirrors:** [ODIR-2019 Grand Challenge](https://odir2019.grand-challenge.org/dataset/), [GitHub (`nkicsl/OIA-ODIR`)](https://github.com/nkicsl/OIA-ODIR), and [Academic Torrents Mirror (`cf3b8d5ecdd4284eb9b3a80fcfe9b1d621548f72`)](https://academictorrents.com/details/cf3b8d5ecdd4284eb9b3a80fcfe9b1d621548f72). Uses the `3,500`-patient training images and `ODIR-5K_Training_Annotations(Updated)_V2.xlsx` (identical across all `3,500` rows to `training annotation (English).xlsx`); challenge test images lack public labels. No explicit dataset license is stated in the source repository or challenge page.
+- **Matching, Audit & Fixed Label Rule (`prepare_odir_labels.py`):** `0` MD5 overlap with RFMiD; `0` duplicate MD5s in ODIR; `0` missing images or rows. Fixed before any model scoring on ODIR: `abnormal = 1` for any non-quality finding keyword (`3,875` eyes), `abnormal = 0` for `'normal fundus'` without findings (`3,095` eyes), and `30` quality-only/non-fundus eyes excluded (`lens dust`, `low image quality`, `optic disk photographically invisible`, `image offset`, `no fundus image`, `anterior segment image`), leaving **`6,970` evaluable eyes across `3,499` patients** (`55.6%` abnormal prevalence; `102` keyword counts in [results/odir_keyword_counts.csv](results/odir_keyword_counts.csv)).
+- **Target Scope:** Primary = any abnormal eye (matching RFMiD `Disease_Risk`). Secondary = DR eyes vs. normal eyes (`dr_eye = 1` for non-hypertensive, non-chorio, non-myopic `'retinopathy'` keywords; other diseases dropped -> `4,896` eyes across `2,830` patients, `1,801` DR / `3,095` normal, `36.8%` prevalence). Because ODIR-5K's DR set includes `552` mild nonproliferative DR eyes, it is closer to Messidor-2's **any DR (`>= 1`)** than to **referable DR (`>= 2`)**.
+
 ---
 
 ## Method
@@ -35,18 +40,18 @@ The dataset is not included in this repository; please download it from the offi
 ### Baseline Corrections (`run_baseline_e0_e5.py`)
 1. **Normal-Only Anomaly Pipeline**: Fixes the original defect where anomaly models were trained on all `1,905` images (`79.3%` diseased). All preprocessing, `ConvRetinalAE`, `HybridFeatureAE`, `PCA`, `IsolationForest`, `NearestNeighbors`, per-camera robust z-scores, and `Ridge` quality residualization fit exclusively on `split == 'train' & Disease_Risk == 0` (`n = 394`); early stopping uses normal validation (`n = 132`).
 2. **Leak-Free Screening & LOCO**: Imputation medians fit on `train` only. In LOCO, imputation, scaling, PCA, harmonization, hyperparameter tuning (`C`, `lambda`), and threshold selection fit strictly on `train`/`val` images from the two non-held cameras.
-3. **Operating Point**: Decision thresholds are fixed on RFMiD `val` for `95%` target sensitivity (`n_boot = 1,000` for metric CIs, `2,000` for paired AUROC differences; patient-clustered on Messidor-2 via `messidor-2.csv`).
+3. **Operating Point**: Decision thresholds are fixed on RFMiD `val` for `95%` target sensitivity (`n_boot = 1,000` for metric CIs, `2,000` for paired AUROC differences; patient-clustered on Messidor-2 via `messidor-2.csv` and on ODIR-5K via `patient_id`).
 
 ### Step 3 Ablations & External Inference
-- **Screening (`v2_maskpad_high` / E5, `SEED = 42`)**: `S0_frozen_qe`, `S0b_frozen_emb`, `S1_harmonized_qe`, `S2_partial_ft`/`qe`, `S3_camera_aug_ft`/`qe`, and `S4_dann_ft`/`qe`. For external validation (`run_external_messidor2.py`), `S4_dann_qe_all3cams` denotes the `S4_dann_qe` model fitted on all 3 RFMiD cameras with locked settings (`lam = 0.1, C = 0.003`), verified to match cached RFMiD `val`/`test` predictions (`0.0` AUROC diff).
-- **Anomaly (`v2_maskpad_high`, normal-train-only, `SEED = 42`)**: Compares kNN (global vs. per-camera norm), Ledoit-Wolf Mahalanobis, and PatchCore (`n_coreset = 4,096`) across ImageNet MobileNetV2 (`A1`–`A3`) and retina-specific `ClementP/FundusDRGrading-vit_small_patch14_dinov2` (`A4a`–`A5`, zero RFMiD/Messidor-2 overlap). `FLAIR-ResNet50` (`A6a`–`A6b`) overlaps both RFMiD (`04_RFMid`) and Messidor (`02_MESIDOR`) pretraining and is excluded from selection/external scoring.
+- **Screening (`v2_maskpad_high` / E5, `SEED = 42`)**: `S0_frozen_qe`, `S0b_frozen_emb`, `S1_harmonized_qe`, `S2_partial_ft`/`qe`, `S3_camera_aug_ft`/`qe`, and `S4_dann_ft`/`qe`. For external validation (`run_external_messidor2.py`, `run_external_odir.py`), `S4_dann_qe_all3cams` denotes the `S4_dann_qe` model fitted on all 3 RFMiD cameras with locked settings (`lam = 0.1, C = 0.003`), verified to match cached RFMiD `val`/`test` predictions (`0.0` AUROC diff).
+- **Anomaly (`v2_maskpad_high`, normal-train-only, `SEED = 42`)**: Compares kNN (global vs. per-camera norm), Ledoit-Wolf Mahalanobis, and PatchCore (`n_coreset = 4,096`) across ImageNet MobileNetV2 (`A1`–`A3`) and retina-specific `ClementP/FundusDRGrading-vit_small_patch14_dinov2` (`A4a`–`A5`, zero RFMiD/Messidor-2/ODIR-5K overlap). `FLAIR-ResNet50` (`A6a`–`A6b`) overlaps both RFMiD (`04_RFMid`) and Messidor (`02_MESIDOR`) pretraining and is excluded from selection/external scoring.
 
 ---
 
 ## Setup & Reproduction
 
 ```bash
-pip install numpy pandas scipy scikit-learn matplotlib opencv-python torch torchvision huggingface_hub safetensors kagglehub
+pip install numpy pandas scipy scikit-learn matplotlib opencv-python torch torchvision huggingface_hub safetensors kagglehub openpyxl
 ```
 
 Run from the repository root:
@@ -58,8 +63,10 @@ python screening_anomaly/run_anomaly_step3.py --root . --out screening_anomaly/r
 python screening_anomaly/run_anomaly_step3.py --root . --out screening_anomaly/results --phase eval_test
 python screening_anomaly/save_and_verify_checkpoints.py --root .
 python screening_anomaly/evaluate_diagnostics.py --root . --out screening_anomaly/results --figures screening_anomaly/figures
-python screening_anomaly/make_figures.py --root . --val_dir "Validation Data" --figures screening_anomaly/figures
 python screening_anomaly/run_external_messidor2.py --root . --val_dir "Validation Data" --out screening_anomaly/results
+python screening_anomaly/prepare_odir_labels.py --xlsx "ODIR\ODIR-5K_Training_Annotations(Updated)_V2.xlsx" --img_dir "ODIR\images"
+python screening_anomaly/run_external_odir.py --odir_img_dir "ODIR\images"
+python screening_anomaly/make_figures.py --root . --val_dir "Validation Data" --figures screening_anomaly/figures
 ```
 
 ---
@@ -118,20 +125,27 @@ python screening_anomaly/run_external_messidor2.py --root . --val_dir "Validatio
 
 ---
 
-## External Validation (Messidor-2)
+## External Validation (Messidor-2 & ODIR-5K)
 
-Locked RFMiD models and validation thresholds were evaluated test-only on **`1,744` gradable images (`874` patients; `4` ungradable excluded, `0` MD5 overlap with RFMiD)** with patient-cluster `95%` bootstrap CIs:
+RFMiD-trained supervised screening models **did not generalize to either external dataset** under locked models and validation thresholds (`95%` RFMiD `val` sensitivity).
+
+### 1. Messidor-2 (`1,744` gradable eyes / `874` patients; `4` ungradable excluded, `0` RFMiD MD5 overlap; patient-cluster 95% CIs)
 - **Primary target — Referable DR (`grade >= 2`, prevalence `26.2%`)**: Referable-DR AUROC ranged from **`0.6240–0.6744`** for supervised screening (`S0_frozen_qe`: `0.6240` `[0.5859, 0.6629]`; `S4_dann_ft`: `0.6561` `[0.6170, 0.6927]`; `S4_dann_qe_all3cams`: `0.6744` `[0.6372, 0.7113]`) and **`0.8157–0.8311`** for `A4d` PatchCore anomaly detection (`0.8157` Raw; `0.8311` Q-Adj with `0.1204` specificity).
 - **Secondary target — Any DR (`grade >= 1`, prevalence `41.7%`)**: Screening AUROC was `0.5664–0.6003`, and `A4d` PatchCore reached `0.7129` (Raw) / `0.7355` (Q-Adj).
-- **Full saved results & supplementary figure**: [results/external_messidor2_results.csv](results/external_messidor2_results.csv), [results/external_messidor2_paired_diff_ci.csv](results/external_messidor2_paired_diff_ci.csv), [results/external_messidor2_audit.json](results/external_messidor2_audit.json), and [figures/fig_supp_external_messidor2.png](figures/fig_supp_external_messidor2.png).
+- **Saved Messidor-2 outputs**: [results/external_messidor2_results.csv](results/external_messidor2_results.csv), [results/external_messidor2_paired_diff_ci.csv](results/external_messidor2_paired_diff_ci.csv), and [results/external_messidor2_audit.json](results/external_messidor2_audit.json).
+
+### 2. ODIR-5K (`6,970` evaluable eyes / `3,499` patients; `30` quality-only excluded, `0` RFMiD MD5 overlap; patient-cluster 95% CIs)
+- **Primary target — Any Abnormal Eye (`3,875` pos / `3,095` neg, prevalence `55.6%`)**: Screening AUROC ranged from **`0.6521–0.6793`** (`S0_frozen_qe`: `0.6521` `[0.6390, 0.6661]`, `Sens 0.8637`, `Spec 0.2588`, `Brier 0.2718`, `ECE 0.1845`; `S4_dann_ft`: `0.6742` `[0.6611, 0.6881]`, `Sens 0.9280`, `Spec 0.1535`, `Brier 0.2605`, `ECE 0.1749`; `S4_dann_qe_all3cams`: `0.6793` `[0.6663, 0.6928]`, `Sens 0.9045`, `Spec 0.2129`, `Brier 0.3037`, `ECE 0.2644`) and **`0.7181–0.7268`** for `A4d` PatchCore (`0.7181` Raw `[0.7054, 0.7309]`, `Sens 0.9262`, `Spec 0.1774`; `0.7268` Q-Adj `[0.7143, 0.7393]`, `Sens 0.9337`, `Spec 0.1767`). Paired diffs vs. `S0_frozen_qe`: `S4_dann_ft` `+0.0221` (`[+0.0140, +0.0306]`, `p < 0.001`), `S4_dann_qe_all3cams` `+0.0272` (`[+0.0179, +0.0366]`, `p < 0.001`).
+- **Secondary target — DR vs. Normal (`4,896` eyes / `2,830` patients; `1,801` DR / `3,095` normal, prevalence `36.8%`; includes mild DR, closer to Messidor-2 `any DR >= 1`)**: Screening AUROC was **`0.5587–0.5932`** (`S0_frozen_qe`: `0.5587` `[0.5395, 0.5795]`; `S4_dann_ft`: `0.5746` `[0.5545, 0.5954]`; `S4_dann_qe_all3cams`: `0.5932` `[0.5731, 0.6140]`), while `A4d` PatchCore reached **`0.6861`** (Raw `[0.6681, 0.7052]`) / **`0.7075`** (Q-Adj `[0.6896, 0.7260]`). Paired diffs vs. `S0_frozen_qe`: `+0.0159` (`[+0.0043, +0.0263]`, `p = 0.006`) and `+0.0345` (`[+0.0214, +0.0460]`, `p < 0.001`).
+- **Saved ODIR-5K outputs & supplementary figure**: [results/external_odir_results.csv](results/external_odir_results.csv), [results/external_odir_paired_diff_ci.csv](results/external_odir_paired_diff_ci.csv), [results/external_odir_by_size.csv](results/external_odir_by_size.csv), [results/external_odir_audit.json](results/external_odir_audit.json), [results/odir_keyword_counts.csv](results/odir_keyword_counts.csv), and [figures/fig_supp_external_validation.png](figures/fig_supp_external_validation.png).
 
 ---
 
 ## Limitations
 
 1. **DANN gains are not statistically clear internally**: On RFMiD, neither `S4_dann_ft - S0_frozen_qe` (`+0.0088`, `p = 0.121`) nor LOCO `S4_dann_qe - S0_frozen_qe` (`+0.0309`, `p = 0.125`) excludes `0`.
-2. **External transfer & poor threshold transfer**: RFMiD-trained screening performance did not transfer to Messidor-2. Fixed RFMiD `95%`-sensitivity thresholds also fail to preserve target sensitivity/specificity across RFMiD cameras and external datasets with miscalibrated probabilities.
-3. **Image-level CIs on RFMiD**: RFMiD omits patient IDs and eye laterality, so patient-level split leakage cannot be audited and RFMiD CIs are image-level (unlike Messidor-2 CIs, which are patient-clustered across `874` pairs).
+2. **External transfer & poor threshold transfer**: RFMiD-trained screening performance did not generalize to either external dataset (Messidor-2 or ODIR-5K). Fixed RFMiD `95%`-sensitivity thresholds also fail to preserve target sensitivity/specificity across RFMiD cameras and external datasets (`Spec 0.1535–0.2588` on ODIR-5K) with miscalibrated probabilities (`slope = 0.100–0.244` on ODIR-5K).
+3. **Image-level CIs on RFMiD**: RFMiD omits patient IDs and eye laterality, so patient-level split leakage cannot be audited and RFMiD CIs are image-level (unlike Messidor-2 and ODIR-5K CIs, which are patient-clustered across `874` and `3,499` patients).
 4. **High RFMiD prevalence & target mismatch**: RFMiD test prevalence is `79.9%` (`92.7%` on `2144×1424`), elevating internal PPV/AP. Messidor-2 grades DR only, so Messidor-2 "negative" eyes may harbor non-DR ocular pathologies.
 5. **Augmentation choice used all cameras**: In `run_screening_step3.py`, `use_aug_for_s4 = True` was chosen from full-`val` (`S3 >= S2`) before LOCO, even though `lam`, `C`, scalers, PCA, and thresholds were tuned strictly within training cameras.
 6. **Validation-to-test reversal in anomaly detection**: `A4d` ranked #1 on RFMiD `val` Q-Adj (`0.8528`) but dropped to `0.8276` on RFMiD `test` (below `A2_mobilenet_mahalanobis` `0.8650`), yet generalized best externally on Messidor-2 (`0.8311` Q-Adj on referable DR), likely reflecting its DR-specific pretraining domain.
@@ -146,14 +160,16 @@ Locked RFMiD models and validation thresholds were evaluated test-only on **`1,7
 - [fig4_calibration.png](figures/fig4_calibration.png) — RFMiD Test and LOCO reliability curves
 - [fig5_per_camera_and_loco.png](figures/fig5_per_camera_and_loco.png) — Step 3 screening progression, per-camera test, and LOCO AUROC
 - [fig7_anomaly_comparison.png](figures/fig7_anomaly_comparison.png) — All-train vs. normal-only anomaly baselines and Step 3 detector comparison
-- [fig_supp_external_messidor2.png](figures/fig_supp_external_messidor2.png) — Supplementary external validation on Messidor-2 (ROC/PR, internal vs. external AUROC, calibration, and confusion matrices)
+- [fig_supp_external_validation.png](figures/fig_supp_external_validation.png) — Supplementary external validation on Messidor-2 and ODIR-5K (internal vs. external AUROC, calibration, ROC/PR, and confusion matrices)
 
 - **Code License:** Not selected (no open-source code license has been chosen yet for the scripts in this repository).
 - **RFMiD Dataset License:** Creative Commons Attribution 4.0 International (**CC BY 4.0**), applicable only to the RFMiD dataset (see `../LICENSE.txt`).
 - **Messidor-2 Terms:** Distributed by ADCIS under a non-commercial academic EULA (images are not redistributed).
+- **ODIR-5K / OIA-ODIR Terms:** No explicit license is stated in the source repository or challenge page (images and labels are not redistributed).
 
 **Citations:**
 - S. Pachade, P. Porwal, D. Thulkar, M. Kokare, G. Deshmukh, V. Sahasrabuddhe, L. Giancardo, and F. Meriaudeau, "Retinal Fundus Multi-Disease Image Dataset (RFMiD): A Dataset for Multi-Disease Detection Research," *Data*, vol. 6, no. 2, p. 14, 2021. DOI: [`10.3390/data6020014`](https://doi.org/10.3390/data6020014)
 - S. Pachade, P. Porwal, D. Thulkar, M. Kokare, G. Deshmukh, et al., "Retinal Fundus Multi-disease Image Dataset (RFMiD)," IEEE DataPort, Nov. 25, 2020. DOI: [`10.21227/s3g7-st65`](https://dx.doi.org/10.21227/s3g7-st65)
 - E. Decencière, X. Zhang, G. Cazuguel, et al., "Feedback on a publicly distributed image database: the Messidor database," *Image Analysis & Stereology*, vol. 33, no. 3, pp. 231–234, 2014. DOI: [`10.5566/ias.1155`](https://doi.org/10.5566/ias.1155)
 - J. Krause, V. Gulshan, E. Rahimy, et al., "Grader variability and the importance of reference standards for evaluating machine learning models for diabetic retinopathy," *Ophthalmology*, vol. 125, no. 8, pp. 1264–1272, 2018. DOI: [`10.1016/j.ophtha.2018.01.034`](https://doi.org/10.1016/j.ophtha.2018.01.034)
+- N. Li, T. Li, C. Hu, K. Wang, and H. Kang, "A Benchmark of Ocular Disease Intelligent Recognition: One Shot for Multi-disease Detection," arXiv:[`2102.07978`](https://arxiv.org/abs/2102.07978), 2021.

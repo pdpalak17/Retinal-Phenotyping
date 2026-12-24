@@ -1,0 +1,103 @@
+keyword,n_eyes,treated_as,counts_as_DR
+normal fundus,3100,normal,False
+moderate non proliferative retinopathy,997,finding,True
+mild nonproliferative retinopathy,552,finding,True
+lens dust,408,quality_note,False
+cataract,313,finding,False
+glaucoma,282,finding,False
+pathological myopia,246,finding,False
+dry age-related macular degeneration,228,finding,False
+macular epiretinal membrane,201,finding,False
+hypertensive retinopathy,193,finding,False
+epiretinal membrane,187,finding,False
+drusen,180,finding,False
+severe nonproliferative retinopathy,161,finding,True
+myelinated nerve fibers,99,finding,False
+laser spot,95,finding,False
+vitreous degeneration,72,finding,False
+refractive media opacity,63,finding,False
+diabetic retinopathy,56,finding,True
+wet age-related macular degeneration,49,finding,False
+suspected glaucoma,44,finding,False
+spotted membranous change,30,finding,False
+tessellated fundus,29,finding,False
+maculopathy,28,finding,False
+chorioretinal atrophy,26,finding,False
+branch retinal vein occlusion,26,finding,False
+proliferative diabetic retinopathy,25,finding,True
+retinal pigmentation,21,finding,False
+low image quality,21,quality_note,False
+white vessel,19,finding,False
+post retinal laser surgery,18,finding,False
+peripapillary atrophy,16,finding,False
+myopia retinopathy,15,finding,False
+epiretinal membrane over the macula,14,finding,False
+retinitis pigmentosa,13,finding,False
+post laser photocoagulation,10,finding,False
+optic disc edema,10,finding,False
+severe proliferative diabetic retinopathy,10,finding,True
+central retinal vein occlusion,10,finding,False
+retinochoroidal coloboma,9,finding,False
+atrophic change,7,finding,False
+optic nerve atrophy,7,finding,False
+old branch retinal vein occlusion,6,finding,False
+depigmentation of the retinal pigment epithelium,5,finding,False
+optic disk photographically invisible,5,quality_note,False
+central retinal artery occlusion,4,finding,False
+pigment epithelium proliferation,4,finding,False
+old chorioretinopathy,4,finding,False
+chorioretinal atrophy with pigmentation proliferation,4,finding,False
+myopic retinopathy,4,finding,False
+branch retinal artery occlusion,3,finding,False
+abnormal pigment,3,finding,False
+retina fold,3,finding,False
+idiopathic choroidal neovascularization,3,finding,False
+myopic maculopathy,3,finding,False
+old central retinal vein occlusion,3,finding,False
+age-related macular degeneration,3,finding,False
+rhegmatogenous retinal detachment,2,finding,False
+macular hole,2,finding,False
+atrophy,2,finding,False
+vessel tortuosity,2,finding,False
+punctate inner choroidopathy,2,finding,False
+morning glory syndrome,2,finding,False
+retinal pigment epithelial hypertrophy,2,finding,False
+suspicious diabetic retinopathy,2,finding,True
+suspected diabetic retinopathy,2,finding,True
+intraretinal hemorrhage,2,finding,False
+pigmentation disorder,2,finding,False
+fundus laser photocoagulation spots,2,finding,False
+anterior segment image,2,quality_note,False
+intraretinal microvascular abnormality,2,finding,False
+retinal pigment epithelium atrophy,1,finding,False
+suspected microvascular anomalies,1,finding,False
+oval yellow-white atrophy,1,finding,False
+suspected retinal vascular sheathing,1,finding,False
+macular coloboma,1,finding,False
+wedge-shaped change,1,finding,False
+wedge white line change,1,finding,False
+old choroiditis,1,finding,False
+congenital choroidal coloboma,1,finding,False
+optic disk epiretinal membrane,1,finding,False
+asteroid hyalosis,1,finding,False
+retinal artery macroaneurysm,1,finding,False
+glial remnants anterior to the optic disc,1,finding,False
+vascular loops,1,finding,False
+diffuse chorioretinal atrophy,1,finding,False
+optic discitis,1,finding,False
+arteriosclerosis,1,finding,False
+silicone oil eye,1,finding,False
+retinal vascular sheathing,1,finding,False
+choroidal nevus,1,finding,False
+suspected retinitis pigmentosa,1,finding,False
+image offset,1,quality_note,False
+diffuse retinal atrophy,1,finding,False
+suspected abnormal color of  optic disc,1,finding,False
+vitreous opacity,1,finding,False
+macular pigmentation disorder,1,finding,False
+suspected moderate non proliferative retinopathy,1,finding,True
+suspected macular epimacular membrane,1,finding,False
+retinal detachment,1,finding,False
+central serous chorioretinopathy,1,finding,False
+suspected cataract,1,finding,False
+no fundus image,1,quality_note,False
