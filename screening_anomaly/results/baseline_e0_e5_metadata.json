@@ -1,0 +1,37 @@
+{
+  "note": "No patient IDs exist in RFMiD; splits cannot be verified at patient level and all 95% CIs are stratified image-level bootstrap intervals (n_boot=1000).",
+  "anomaly_fit_rule": "normal training images only (split=='train' & Disease_Risk==0, n=394); AE early stop / width selection on normal val images (n=132)",
+  "target_sensitivity": 0.95,
+  "anomaly_models": [
+    {
+      "experiment": "E0",
+      "latent_kind": "pca",
+      "dim": 8
+    },
+    {
+      "experiment": "E1",
+      "latent_kind": "pca",
+      "dim": 16
+    },
+    {
+      "experiment": "E2",
+      "latent_kind": "pca",
+      "dim": 32
+    },
+    {
+      "experiment": "E3",
+      "latent_kind": "pca",
+      "dim": 16
+    },
+    {
+      "experiment": "E4",
+      "latent_kind": "pca",
+      "dim": 32
+    },
+    {
+      "experiment": "E5",
+      "latent_kind": "pca",
+      "dim": 32
+    }
+  ]
+}

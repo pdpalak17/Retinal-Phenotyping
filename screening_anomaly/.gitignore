@@ -1,0 +1,10 @@
+.cache/
+__pycache__/
+*.py[cod]
+*.npz
+*.npy
+*.pt
+*.pth
+*.safetensors
+*.bin
+records_manifest.json
