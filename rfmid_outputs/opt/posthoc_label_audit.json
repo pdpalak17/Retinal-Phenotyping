@@ -1,0 +1,132 @@
+{
+  "images_without_label": 0,
+  "label_rows_unmatched": 30,
+  "cluster": {
+    "cluster_id": {
+      "nmi_disease_risk": 0.03808207277114685,
+      "nmi_perm_p": 0.001,
+      "cramers_v_disease_risk": 0.2633498776308395,
+      "ari_disease_risk": 0.0007257178081829521,
+      "nmi_camera_all": 0.0041138773483931496,
+      "nmi_camera_test": 0.0223158315718906
+    },
+    "cluster_id_qresid": {
+      "nmi_disease_risk": 0.014042024603027217,
+      "nmi_perm_p": 0.001,
+      "cramers_v_disease_risk": 0.15510275725984743,
+      "ari_disease_risk": 0.002780745468041504,
+      "nmi_camera_all": 0.005920910963674041,
+      "nmi_camera_test": 0.008127110097795327
+    }
+  },
+  "precision_at_k_test": {
+    "20": 0.95,
+    "40": 0.975,
+    "60": 0.95,
+    "100": 0.96,
+    "150": 0.9133333333333333
+  },
+  "test_base_rate": 0.7987321711568938,
+  "headline_test": {
+    "combined_anomaly_rz": {
+      "auroc": 0.618344581927259,
+      "ci95": [
+        0.564466941632296,
+        0.6682801368578929
+      ],
+      "auroc_quality_resid": 0.6929915010623673,
+      "mw_p": 3.7004726449702476e-05
+    },
+    "combined_anomaly_global": {
+      "auroc": 0.5526496687914011,
+      "ci95": [
+        0.49432766216722906,
+        0.6026609955005625
+      ],
+      "auroc_quality_resid": 0.6995219347581553,
+      "mw_p": 0.06647792923677841
+    },
+    "combined_anomaly_qadj": {
+      "auroc": 0.6929915010623673,
+      "ci95": [
+        0.6379925165604299,
+        0.7443550024996874
+      ],
+      "auroc_quality_resid": 0.6956630421197351,
+      "mw_p": 1.72307127679846e-11
+    },
+    "rz_conv_masked_mse": {
+      "auroc": 0.5890826146731659,
+      "ci95": [
+        0.5382772465941756,
+        0.6369590519935008
+      ],
+      "auroc_quality_resid": 0.619891263592051,
+      "mw_p": 0.0019008373032481315
+    },
+    "rz_conv_peak_err": {
+      "auroc": 0.5378546431696037,
+      "ci95": [
+        0.4790459786276715,
+        0.587867922759655
+      ],
+      "auroc_quality_resid": 0.5821459817522808,
+      "mw_p": 0.18703312642259984
+    },
+    "rz_hybrid_recon_err": {
+      "auroc": 0.5629608798900138,
+      "ci95": [
+        0.5067925103112111,
+        0.6154394763154605
+      ],
+      "auroc_quality_resid": 0.6392013498312711,
+      "mw_p": 0.028188407074766705
+    },
+    "rz_pca_recon_err": {
+      "auroc": 0.537604674415698,
+      "ci95": [
+        0.4809117610298712,
+        0.5892579833770779
+      ],
+      "auroc_quality_resid": 0.6271559805024373,
+      "mw_p": 0.189961666572821
+    },
+    "rz_iso_forest": {
+      "auroc": 0.6334208223972004,
+      "ci95": [
+        0.5816874453193351,
+        0.6813425665541808
+      ],
+      "auroc_quality_resid": 0.6961161104861893,
+      "mw_p": 3.30311168976371e-06
+    },
+    "rz_knn_dist": {
+      "auroc": 0.6448100237470316,
+      "ci95": [
+        0.5950998312710911,
+        0.6905859423822022
+      ],
+      "auroc_quality_resid": 0.6497781527309088,
+      "mw_p": 4.463216711928383e-07
+    },
+    "sharpness_only (-laplacian_var)": {
+      "auroc": 0.7570772403449569,
+      "ci95": [
+        0.7175657730283714,
+        0.79810531496063
+      ],
+      "auroc_quality_resid": 0.34690976127983997,
+      "mw_p": 3.1915675675865183e-19
+    }
+  },
+  "camera_stratified_auroc_all_splits": {
+    "combined_anomaly_rz": 0.6386426174271393,
+    "combined_anomaly_qadj": 0.5739772873250742
+  },
+  "per_disease_n_evaluated": 15,
+  "per_disease_macro_auroc": {
+    "combined_anomaly_rz": 0.6277799116653097,
+    "combined_anomaly_qadj": 0.6824466105218424,
+    "sharpness_only (-laplacian_var)": 0.6963062075234324
+  }
+}

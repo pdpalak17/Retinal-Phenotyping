@@ -1,0 +1,26 @@
+# Raw RFMiD dataset and groundtruth label CSVs
+Dataset1/
+B. RFMiD_Challenge_Dataset/
+train_labels.csv
+val_labels.csv
+test_labels.csv
+
+# Nested duplicate directory in local workspace
+/Retinal Phenotyping/
+
+# Large preprocessed image caches, extracted embeddings, and model checkpoints
+*.npz
+*.npy
+*.pt
+*.pth
+
+# Local-path dataset manifests
+records_manifest.json
+
+# Python bytecode and OS/editor artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

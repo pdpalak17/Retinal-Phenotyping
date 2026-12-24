@@ -1,0 +1,22 @@
+{
+ "harmonize": false,
+ "n": {
+  "train": 1905,
+  "val": 634,
+  "test": 631
+ },
+ "best_by_val": {
+  "features": "camera+quality+emb+pathology",
+  "model": "lr",
+  "val_auroc": 0.9428950863213811,
+  "test_auroc": 0.958427071616048,
+  "ci": [
+   0.9413276465441818,
+   0.9721609017622797
+  ]
+ },
+ "best_camera_stratified_test_auroc": 0.9322234096405873,
+ "per_disease_macro_auroc": 0.8362228759770004,
+ "per_disease_macro_ap": 0.38945907981434263,
+ "per_disease_features": "camera+quality+emb+pathology"
+}

@@ -1,0 +1,22 @@
+{
+ "harmonize": false,
+ "n": {
+  "train": 1905,
+  "val": 634,
+  "test": 631
+ },
+ "best_by_val": {
+  "features": "emb+pathology",
+  "model": "lr",
+  "val_auroc": 0.9441174695158758,
+  "test_auroc": 0.9597862767154105,
+  "ci": [
+   0.9420533370828647,
+   0.9741813523309586
+  ]
+ },
+ "best_camera_stratified_test_auroc": 0.9312672253782552,
+ "per_disease_macro_auroc": 0.8380082073561961,
+ "per_disease_macro_ap": 0.36078670121464373,
+ "per_disease_features": "emb+pathology"
+}

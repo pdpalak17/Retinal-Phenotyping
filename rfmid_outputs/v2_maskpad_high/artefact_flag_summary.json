@@ -1,0 +1,71 @@
+{
+  "label_free": true,
+  "threshold_rule": "training split 95th percentile per score",
+  "thresholds": {
+    "flare_reflection_score": 0.018761785369503958,
+    "peripheral_reflection_score": 0.06181231139512813,
+    "color_cast_score": 0.18989406526088715,
+    "overexposure_score": 0.02803142711614028,
+    "underexposure_score": 0.01315636901095932,
+    "blur_score": 0.195277464389801,
+    "boundary_artifact_score": 2.1770274162292473
+  },
+  "flag_rates_by_split": {
+    "train": {
+      "flare_reflection_flag": 0.050393700787401574,
+      "peripheral_reflection_flag": 0.050393700787401574,
+      "color_cast_flag": 0.050393700787401574,
+      "overexposure_flag": 0.050393700787401574,
+      "underexposure_flag": 0.050393700787401574,
+      "blur_flag": 0.050393700787401574,
+      "boundary_artifact_flag": 0.050393700787401574
+    },
+    "val": {
+      "flare_reflection_flag": 0.01892744479495268,
+      "peripheral_reflection_flag": 0.022082018927444796,
+      "color_cast_flag": 0.06309148264984227,
+      "overexposure_flag": 0.03785488958990536,
+      "underexposure_flag": 0.08675078864353312,
+      "blur_flag": 0.04416403785488959,
+      "boundary_artifact_flag": 0.025236593059936908
+    },
+    "test": {
+      "flare_reflection_flag": 0.025356576862123614,
+      "peripheral_reflection_flag": 0.03328050713153724,
+      "color_cast_flag": 0.06973058637083994,
+      "overexposure_flag": 0.030110935023771792,
+      "underexposure_flag": 0.09033280507131537,
+      "blur_flag": 0.05705229793977813,
+      "boundary_artifact_flag": 0.03328050713153724
+    }
+  },
+  "flag_rates_by_camera": {
+    "2048x1536": {
+      "flare_reflection_flag": 0.0,
+      "peripheral_reflection_flag": 0.0,
+      "color_cast_flag": 0.12903225806451613,
+      "overexposure_flag": 0.0,
+      "underexposure_flag": 0.028225806451612902,
+      "blur_flag": 0.008064516129032258,
+      "boundary_artifact_flag": 0.004032258064516129
+    },
+    "2144x1424": {
+      "flare_reflection_flag": 0.044087350638648534,
+      "peripheral_reflection_flag": 0.04738360115368768,
+      "color_cast_flag": 0.037082818294190356,
+      "overexposure_flag": 0.04573547589616811,
+      "underexposure_flag": 0.06757313555830242,
+      "blur_flag": 0.04491141326740832,
+      "boundary_artifact_flag": 0.04532344458178822
+    },
+    "4288x2848": {
+      "flare_reflection_flag": 0.03434343434343434,
+      "peripheral_reflection_flag": 0.03232323232323232,
+      "color_cast_flag": 0.11717171717171718,
+      "overexposure_flag": 0.05656565656565657,
+      "underexposure_flag": 0.07474747474747474,
+      "blur_flag": 0.09898989898989899,
+      "boundary_artifact_flag": 0.044444444444444446
+    }
+  }
+}
